@@ -332,11 +332,12 @@ int main() {
                         daCoPhanHoi = false;
                     }
                     else if (code == sf::Keyboard::Key::F) {
-                        // FOLD - Thua mất 1 nửa tiền, thắng không được gì
-                        von -= (tienCuocHienTai / 2);
+                        // FOLD - Tầng 1 mất 100000, các tầng khác mất 1 nửa tiền
+                        long long chiPhiFold = (currentTangIdx == 0) ? 100000 : (tienCuocHienTai / 2);
+                        von -= chiPhiFold;
                         currentPhase = KET_QUA;
                         daCoPhanHoi = true;  // Cờ để biết đã FOLD
-                        thongBao = "DA FOLD! Mat -" + to_string(tienCuocHienTai / 2) + " tien cuoc.\nSPACE de ve Menu.";
+                        thongBao = "DA FOLD! Mat -" + to_string(chiPhiFold) + " tien cuoc.\nSPACE de ve Menu.";
                     }
                     else if (code == sf::Keyboard::Key::R) {
                         // RAISE
@@ -679,30 +680,24 @@ int main() {
         window.draw(bgMsg);
         window.draw(txtMsg);
 
-        // Vẽ bài (nếu đang chơi)
+
         if (currentPhase == DOI_QUYET_DINH || currentPhase == CHON_RAISE || currentPhase == KET_QUA || currentPhase == CHON_BOT_XRAY) {
-            // Vẽ bài đối thủ (Tầng 1, 3)
             if (currentTang.songuoichoi == 2) {
                 for (auto& s : sprNhaCai) window.draw(s);
             }
-            // Vẽ bài bot (Tầng 2)
             else {
                 for (int b = 0; b < sprBot.size(); b++) {
                     for (auto& s : sprBot[b]) window.draw(s);
                 }
             }
-
-            // Vẽ bài người chơi (dưới)
             for (auto& s : sprNguoiChoi) window.draw(s);
 
-            // Hiển thị điểm tạm tính (nếu đã lật 2 lá)
             if (baiNguoiChoi[0].dangNgua() && baiNguoiChoi[1].dangNgua()) {
                 int diemTamTinh = (baiNguoiChoi[0].getDiem() + baiNguoiChoi[1].getDiem()) % 10;
                 sf::Text txtDiem(font, "Diem tam: " + to_string(diemTamTinh));
                 txtDiem.setCharacterSize(18);
                 txtDiem.setFillColor(sf::Color::Green);
-                txtDiem.setPosition({700.f, 380.f});  // Giữa hai hàng bài                
-                // Vẽ nền cho điểm
+                txtDiem.setPosition({700.f, 380.f});           
                 sf::RectangleShape bgDiem({170.f, 26.f});
                 bgDiem.setPosition({695.f, 375.f});
                 bgDiem.setFillColor(sf::Color(0, 0, 0, 150));
